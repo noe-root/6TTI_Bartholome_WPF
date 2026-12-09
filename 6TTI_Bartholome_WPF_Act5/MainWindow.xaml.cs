@@ -18,14 +18,13 @@ namespace _6TTI_Bartholome_WPF_Act5
     {
         TextBlock premierAnimal = null;
         int pairesTrouvees = 0;
+        bool comparaisonEnCours = false; //Empêche de sélectionner un troisième animal pendant la comparaison.
         public MainWindow()
         {
             InitializeComponent();
             PreparerInterface();
             Interface();
-           Animaux();
-
-
+            Animaux();            
         }
         public void PreparerInterface()
         {
@@ -59,9 +58,17 @@ namespace _6TTI_Bartholome_WPF_Act5
                 }
             }
         }
-        public void Event_Click(object sender, MouseButtonEventArgs e)
+        //async	permet d'utiliser une méthode asynchrone.
+        //textBlock.Text != " ? " empêche de sélectionner un animal déjà affiché.
+        public async void Event_Click(object sender, MouseButtonEventArgs e)
         {
             TextBlock textBlock = (TextBlock)sender;
+
+            if (comparaisonEnCours || textBlock.Text != " ? ")
+            {
+                return;
+            }
+
             textBlock.Text = textBlock.Tag.ToString();
 
             if (premierAnimal == null)
@@ -70,8 +77,12 @@ namespace _6TTI_Bartholome_WPF_Act5
             }
             else if (premierAnimal != textBlock)
             {
-                ComparerAnimaux(premierAnimal, textBlock);
+                comparaisonEnCours = true;
+
+                await ComparerAnimaux(premierAnimal, textBlock);
+
                 premierAnimal = null;
+                comparaisonEnCours = false;
             }
         }
         public void Animaux()
@@ -89,13 +100,11 @@ namespace _6TTI_Bartholome_WPF_Act5
                 animalEmoji.RemoveAt(index);
             }
         }
-        public void ComparerAnimaux(TextBlock animal1, TextBlock animal2)
+        //await Task.Delay(1000) attend une seconde sans bloquer l'interface graphique.
+        public async Task ComparerAnimaux(TextBlock animal1, TextBlock animal2)
         {
             if (animal1.Tag.ToString() == animal2.Tag.ToString())
             {
-                animal1.Visibility = Visibility.Hidden;
-                animal2.Visibility = Visibility.Hidden;
-
                 pairesTrouvees++;
 
                 if (pairesTrouvees == 8)
@@ -106,6 +115,8 @@ namespace _6TTI_Bartholome_WPF_Act5
             }
             else
             {
+                await Task.Delay(1000);
+
                 animal1.Text = " ? ";
                 animal2.Text = " ? ";
             }
